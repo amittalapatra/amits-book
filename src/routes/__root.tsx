@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -75,22 +75,23 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Amit's Book — Books for curious readers" },
+      { name: "description", content: "Amit's Book is a sample online bookshop with a thoughtful shelf of stories, ideas, and gifts." },
+      { property: "og:title", content: "Amit's Book — Books for curious readers" },
+      { property: "og:description", content: "Amit's Book is a sample online bookshop with a thoughtful shelf of stories, ideas, and gifts." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap",
+      },
       {
         rel: "stylesheet",
         href: appCss,
@@ -123,8 +124,76 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <SiteFrame />
     </QueryClientProvider>
+  );
+}
+
+function SiteFrame() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const closeMenu = () => setMenuOpen(false);
+
+  return (
+    <div className="site-shell">
+      <div className="announcement-bar">
+        <span>A sample bookshop for curious readers</span>
+        <Link to="/items" className="announcement-link" onClick={closeMenu}>
+          Explore the shelf <span aria-hidden="true">↗</span>
+        </Link>
+      </div>
+      <header className="site-header">
+        <Link to="/" className="site-brand" aria-label="Amit's Book home" onClick={closeMenu}>
+          <span className="site-wordmark">Amit's <span>Book</span></span>
+          <span className="site-tagline">Independent bookshop</span>
+        </Link>
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          aria-controls="main-navigation"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span aria-hidden="true">{menuOpen ? "×" : "☰"}</span>
+        </button>
+        <nav
+          id="main-navigation"
+          aria-label="Main navigation"
+          className={menuOpen ? "site-nav site-nav-open" : "site-nav"}
+        >
+          <Link to="/" className="nav-link" onClick={closeMenu}>Home</Link>
+          <Link to="/items" className="nav-link" onClick={closeMenu}>The shelf</Link>
+          <Link to="/about" className="nav-link" onClick={closeMenu}>About</Link>
+          <Link to="/contact" className="nav-link" onClick={closeMenu}>Contact</Link>
+        </nav>
+        <Link to="/items" className="header-cta">Browse books <span aria-hidden="true">↗</span></Link>
+      </header>
+      <main id="main-content">
+        <Outlet />
+      </main>
+      <footer className="site-footer">
+        <div className="footer-main">
+          <div className="footer-brand-block">
+            <Link to="/" className="site-wordmark footer-wordmark">Amit's <span>Book</span></Link>
+            <p>A little corner for stories, ideas, and the pleasure of turning one more page.</p>
+          </div>
+          <div className="footer-links">
+            <span className="footer-label">Explore</span>
+            <Link to="/items">The shelf</Link>
+            <Link to="/about">Our story</Link>
+            <Link to="/contact">Get in touch</Link>
+          </div>
+          <div className="footer-note">
+            <span className="footer-label">A note from the shop</span>
+            <p>Made for curious readers, thoughtful gifting, and slow Sunday mornings.</p>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>Amit's Book · sample website content</span>
+          <a href="#main-content">Back to top ↑</a>
+        </div>
+      </footer>
+    </div>
   );
 }
